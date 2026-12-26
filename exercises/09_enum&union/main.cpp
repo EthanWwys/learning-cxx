@@ -1,4 +1,5 @@
 #include "../exercise.h"
+#include <cstring>
 
 // READ: 枚举类型 <https://zh.cppreference.com/w/cpp/language/enum>
 
@@ -36,9 +37,11 @@ ColorEnum convert_by_pun(Color c) {
     };
 
     TypePun pun;
-    // TODO: 补全类型双关转换
-
-    return pun.e;
+    pun.c = c;
+    // Read the low byte on little-endian WSL without accessing an inactive member.
+    ColorEnum result;
+    std::memcpy(&result, &pun.c, sizeof(result));
+    return result;
 }
 
 int main(int argc, char **argv) {

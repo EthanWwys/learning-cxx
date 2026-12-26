@@ -1,4 +1,5 @@
 #include "../exercise.h"
+#include <algorithm>
 
 // READ: 复制构造函数 <https://zh.cppreference.com/w/cpp/language/copy_constructor>
 // READ: 函数定义（显式弃置）<https://zh.cppreference.com/w/cpp/language/function>
@@ -7,20 +8,28 @@
 class DynFibonacci {
     size_t *cache;
     int cached;
+    int capacity;
 
 public:
-    // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+    explicit DynFibonacci(int n) : cache(new size_t[n]{}), cached(n > 1 ? 1 : n - 1), capacity(n) {
+        if (n > 1) cache[1] = 1;
+    }
 
-    // TODO: 实现复制构造器
-    DynFibonacci(DynFibonacci const &) = delete;
+    DynFibonacci(DynFibonacci const &other) : DynFibonacci(other.capacity) {
+        cached = other.cached;
+        std::copy_n(other.cache, cached + 1, cache);
+    }
 
-    // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
+    DynFibonacci &operator=(DynFibonacci const &) = delete;
 
-    // TODO: 实现正确的缓存优化斐波那契计算
+    ~DynFibonacci() {
+        delete[] cache;
+    }
+
     size_t get(int i) {
-        for (; false; ++cached) {
+        ASSERT(cache && i >= 0 && i < capacity, "index out of bounds");
+        while (cached < i) {
+            ++cached;
             cache[cached] = cache[cached - 1] + cache[cached - 2];
         }
         return cache[i];

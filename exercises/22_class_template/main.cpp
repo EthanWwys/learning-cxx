@@ -8,8 +8,11 @@ struct Tensor4D {
     T *data;
 
     Tensor4D(unsigned int const shape_[4], T const *data_) {
-        unsigned int size = 1;
-        // TODO: 填入正确的 shape 并计算 size
+        std::size_t size = 1;
+        for (unsigned int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -27,7 +30,23 @@ struct Tensor4D {
     // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
-        // TODO: 实现单向广播的加法
+        std::size_t strides[4];
+        std::size_t size = 1, other_size = 1;
+        for (int d = 3; d >= 0; --d) {
+            ASSERT(others.shape[d] == 1 || others.shape[d] == shape[d], "incompatible shapes");
+            // A broadcast axis always reads the same source coordinate.
+            strides[d] = others.shape[d] == 1 ? 0 : other_size;
+            other_size *= others.shape[d];
+            size *= shape[d];
+        }
+        for (std::size_t i = 0; i < size; ++i) {
+            std::size_t remaining = i, offset = 0;
+            for (int d = 3; d >= 0; --d) {
+                offset += (remaining % shape[d]) * strides[d];
+                remaining /= shape[d];
+            }
+            data[i] += others.data[offset];
+        }
         return *this;
     }
 };
